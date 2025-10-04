@@ -13,6 +13,8 @@ import {
   Autocomplete
 } from '@mui/material';
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
+import CloseIcon from '@mui/icons-material/Close';
+import AddIcon from '@mui/icons-material/Add';
 import FormatBoldIcon from '@mui/icons-material/FormatBold';
 import FormatItalicIcon from '@mui/icons-material/FormatItalic';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
@@ -20,9 +22,10 @@ import InsertLinkIcon from '@mui/icons-material/InsertLink';
 import WatchLaterIcon from '@mui/icons-material/WatchLater';
 
 export default function PostEditorWithTags() {
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
   const [heading, setHeading] = useState('');
   const [tags, setTags] = useState([]);
+  const [tagInput, setTagInput] = useState('');
 
   // Predefined tags for autocomplete suggestions (with # prefix)
   const availableTags = [
@@ -31,7 +34,40 @@ export default function PostEditorWithTags() {
   ];
 
   const handleFileChange = (event) => {
-    setFile(URL.createObjectURL(event.target.files[0]));
+    const selectedFiles = Array.from(event.target.files);
+    const newFiles = selectedFiles.slice(0, 3 - files.length).map(file => ({
+      url: URL.createObjectURL(file),
+      name: file.name
+    }));
+    setFiles([...files, ...newFiles].slice(0, 3));
+  };
+
+  const handleRemoveImage = (index) => {
+    const newFiles = files.filter((_, i) => i !== index);
+    setFiles(newFiles);
+  };
+
+  const handleAddTag = () => {
+    if (tagInput.trim()) {
+      const formattedTag = tagInput.trim().startsWith('#') 
+        ? tagInput.trim() 
+        : `#${tagInput.trim()}`;
+      if (!tags.includes(formattedTag)) {
+        setTags([...tags, formattedTag]);
+      }
+      setTagInput('');
+    }
+  };
+
+  const handleRemoveTag = (indexToRemove) => {
+    setTags(tags.filter((_, index) => index !== indexToRemove));
+  };
+
+  const handleTagInputKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleAddTag();
+    }
   };
 
   const handleHeadingChange = (event) => {
@@ -66,20 +102,86 @@ export default function PostEditorWithTags() {
           position: 'relative',
         }}
       >
-        {file ? (
-          <CardMedia
-            component="img"
-            src={file}
-            alt="Cover Uploaded"
-            sx={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 2 }}
-          />
+        {files.length > 0 ? (
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', width: '100%', height: '100%', p: 1 }}>
+            {files.map((file, index) => (
+              <Box
+                key={index}
+                sx={{
+                  position: 'relative',
+                  flex: files.length === 1 ? '1 1 100%' : '1 1 calc(50% - 8px)',
+                  minHeight: 140,
+                  maxHeight: files.length === 1 ? '100%' : 200,
+                  pt: 3,
+                }}
+              >
+                <IconButton
+                  size="small"
+                  onClick={() => handleRemoveImage(index)}
+                  sx={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 8,
+                    bgcolor: 'rgba(255, 255, 255, 0.9)',
+                    '&:hover': { bgcolor: 'rgba(255, 255, 255, 1)' },
+                    padding: '4px',
+                    zIndex: 1,
+                  }}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+                <CardMedia
+                  component="img"
+                  src={file.url}
+                  alt={`Upload ${index + 1}`}
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    borderRadius: 2,
+                  }}
+                />
+              </Box>
+            ))}
+            {files.length < 3 && (
+              <Box
+                sx={{
+                  flex: '1 1 calc(50% - 8px)',
+                  minHeight: 140,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  border: '2px dashed #bbb',
+                  borderRadius: 2,
+                  bgcolor: '#fafafa',
+                }}
+              >
+                <IconButton color="primary" component="label">
+                  <AddPhotoAlternateIcon fontSize="large" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    onChange={handleFileChange}
+                  />
+                </IconButton>
+              </Box>
+            )}
+          </Box>
         ) : (
           <Box sx={{ textAlign: 'center', color: '#888' }}>
             <IconButton color="primary" component="label">
               <AddPhotoAlternateIcon fontSize="large" />
-              <input type="file" accept="image/*" hidden onChange={handleFileChange} />
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={handleFileChange}
+              />
             </IconButton>
-            <Typography variant="body2" sx={{ mt: 1 }}>Click to upload cover image</Typography>
+            <Typography variant="body2" sx={{ mt: 1 }}>Click to upload cover images (max 3)</Typography>
           </Box>
         )}
       </Box>
@@ -94,32 +196,55 @@ export default function PostEditorWithTags() {
       />
 
       {/* Tags Input */}
-      <Autocomplete
-        multiple
-        freeSolo
-        options={availableTags}
-        filterOptions={(options, state) => {
-          // Only suggest options that include typed value (3+ characters)
-          if (state.inputValue.length < 3) return [];
-          const searchValue = state.inputValue.toLowerCase().replace('#', '');
-          return options.filter(opt => 
-            opt.toLowerCase().replace('#', '').includes(searchValue)
-          );
-        }}
-        value={tags}
-        onChange={(event, newValue) => {
-          const formatted = newValue.map(tag => (tag.startsWith('#') ? tag : `#${tag}`));
-          setTags(formatted);
-        }}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            placeholder="Add tags (type 3+ letters for suggestions)..."
-            size="small"
-            sx={{ mb: 2 }}
-          />
-        )}
-      />
+      <Box sx={{ mb: 2 }}>
+        <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+          <Box sx={{ flex: 1 }}>
+            <Autocomplete
+              multiple
+              freeSolo
+              options={availableTags}
+              filterOptions={(options, state) => {
+                if (state.inputValue.length < 3) return [];
+                const searchValue = state.inputValue.toLowerCase().replace('#', '');
+                return options.filter(opt => 
+                  opt.toLowerCase().replace('#', '').includes(searchValue)
+                );
+              }}
+              value={tags}
+              onChange={(event, newValue) => {
+                const formatted = newValue.map(tag => (tag.startsWith('#') ? tag : `#${tag}`));
+                setTags(formatted);
+              }}
+              inputValue={tagInput}
+              onInputChange={(event, newInputValue) => {
+                setTagInput(newInputValue);
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  placeholder="Add tags (type 3+ letters for suggestions)..."
+                  size="small"
+                  onKeyPress={handleTagInputKeyPress}
+                />
+              )}
+            />
+          </Box>
+          <IconButton
+            color="primary"
+            onClick={handleAddTag}
+            sx={{
+              bgcolor: '#6c63ff',
+              color: 'white',
+              '&:hover': { bgcolor: '#5a52d5' },
+              width: 40,
+              height: 40,
+              mt: 0.2,
+            }}
+          >
+            <AddIcon />
+          </IconButton>
+        </Box>
+      </Box>
 
       {/* Toolbar */}
       <Toolbar sx={{ gap: 1, borderBottom: '1px solid #eee', mb: 1, flexWrap: 'wrap' }}>
@@ -165,9 +290,21 @@ export default function PostEditorWithTags() {
               py: 0.5,
               borderRadius: 1,
               fontSize: '0.85rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
             }}
           >
             {tag}
+            <CloseIcon
+              fontSize="small"
+              sx={{
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                '&:hover': { color: '#6c63ff' },
+              }}
+              onClick={() => handleRemoveTag(index)}
+            />
           </Box>
         ))}
       </Box>
