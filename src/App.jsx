@@ -11,12 +11,12 @@ export default function App() {
     content:
       "This is an example blog post. It shows how your content will look after publishing.\nYou can add multiple lines and formatting as well.",
     tags: ["react", "mui", "blog"],
-    image: "https://source.unsplash.com/random/600x300/?coding",
+    image: "https://tse1.mm.bing.net/th/id/OIP.vnm_bQy_cNw_DlcdWfEROQHaFb?cb=12&pid=Api",
   };
   return (
     <div>
       <Navbar />
-      {/* <PostEditor /> */}
+      <PostEditor />
       <PostCard {...dummyPost}/>
        </div>
   );

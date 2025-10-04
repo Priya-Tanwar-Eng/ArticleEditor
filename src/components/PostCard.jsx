@@ -1,11 +1,14 @@
 import React from "react";
-import { Card, CardMedia, CardContent, Typography, Box, Chip } from "@mui/material";
-import WatchLaterIcon from "@mui/icons-material/WatchLater";
+import { Card, CardMedia, CardContent, Typography, Box, Chip, IconButton } from "@mui/material";
+import ThumbUpAltOutlinedIcon from "@mui/icons-material/ThumbUpAltOutlined";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutline";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 
 export default function PostCard({ title, content, tags, image }) {
-  const wordCount = content.split(" ").filter(Boolean).length;
-  const charCount = content.length;
-  const readTime = Math.max(1, Math.round(wordCount / 200)); // 200 words per min
+  // Dummy engagement counts
+  const likes = 120;
+  const comments = 15;
+  const shares = 8;
 
   return (
     <Card
@@ -15,9 +18,10 @@ export default function PostCard({ title, content, tags, image }) {
         mt: 3,
         boxShadow: 3,
         borderRadius: 2,
+        p:3,
       }}
     >
-      {/* Image */}
+      {/* Cover Image */}
       {image && (
         <CardMedia
           component="img"
@@ -50,25 +54,37 @@ export default function PostCard({ title, content, tags, image }) {
           {content}
         </Typography>
 
-        {/* Footer Info */}
+        {/* Social Footer */}
         <Box
           sx={{
             display: "flex",
-            gap: 2,
+            justifyContent: "space-between",
+            borderTop: "1px solid #eee",
+            pt: 1,
+            mt: 2,
             flexWrap: "wrap",
-            alignItems: "center",
-            color: "#555",
           }}
         >
-          <Typography variant="body2">
-            <strong>{wordCount}</strong> words
-          </Typography>
-          <Typography variant="body2">
-            <strong>{charCount}</strong> characters
-          </Typography>
-          <Typography variant="body2" sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-            <WatchLaterIcon fontSize="small" /> {readTime} min read
-          </Typography>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <IconButton size="small" color="primary">
+              <ThumbUpAltOutlinedIcon fontSize="small" />
+            </IconButton>
+            <Typography variant="body2">{likes} Likes</Typography>
+          </Box>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <IconButton size="small" color="primary">
+              <ChatBubbleOutlineIcon fontSize="small" />
+            </IconButton>
+            <Typography variant="body2">{comments} Comments</Typography>
+          </Box>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <IconButton size="small" color="primary">
+              <ShareOutlinedIcon fontSize="small" />
+            </IconButton>
+            <Typography variant="body2">{shares} Shares</Typography>
+          </Box>
         </Box>
       </CardContent>
     </Card>

@@ -4,6 +4,7 @@ import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import CloseFullscreenIcon from "@mui/icons-material/CloseFullscreen";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import PublishIcon from "@mui/icons-material/Publish";
+import SaveIcon from '@mui/icons-material/Save';
 
 const Navbar = () => {
   // Breakpoint for small screens
@@ -96,7 +97,7 @@ const Navbar = () => {
           <>
             <Typography sx={{ color: "#555", fontSize: 14 }}>0 words</Typography>
             <Typography sx={{ color: "#555", fontSize: 14 }}>• 1 min read</Typography>
-            <Typography sx={{ color: "#3b82f6", fontSize: 14 }}>• Saving...</Typography>
+            <Typography sx={{ color: "#3b82f6", fontSize: 14 }}><SaveIcon/> Saving...</Typography>
           </>
         )}
       </Box>
